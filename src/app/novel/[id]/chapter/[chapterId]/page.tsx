@@ -13,6 +13,7 @@ import ReaderNavigation from "@/components/ReaderNavigation";
 import { cacheTag, cacheLife } from "next/cache";
 import { Suspense } from 'react';
 import CommentSection from '@/components/comments/CommentSection';
+import localFont from "next/font/local";
 
 // ฟอนต์ทั้งหมดต้องถูกเรียกที่ระดับ module (ข้อกำหนดของ next/font) แล้วส่ง className ลงไป
 const sarabun = Sarabun({
@@ -40,6 +41,15 @@ const chakraPetch = Chakra_Petch({
   subsets: ["thai"],
   weight: ["400", "700"],
   display: "swap",
+});
+
+const cordiaNew = localFont({
+  src: [
+    { path: "../../../../../fonts/cordia-regular.ttf", weight: "400", style: "normal" },
+    { path: "../../../../../fonts/cordia-bold.ttf", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  declarations: [{ prop: "size-adjust", value: "135%" }],
 });
 
 // key ต้องตรงกับที่เก็บใน localStorage; ค่าเริ่มต้นคือ 'noto-serif'
@@ -70,7 +80,11 @@ const FONTS = [
     label: "Chakra Petch",
     className: chakraPetch.className,
   },
-  { key: "cordia-new", label: "Cordia New", className: "font-cordia" },
+  {
+    key: "cordia-new",
+    label: "Cordia New",
+    className: cordiaNew.className,
+  },
 ];
 
 export async function generateStaticParams() {
