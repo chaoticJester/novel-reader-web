@@ -180,3 +180,20 @@ body {
 .reader-content .center-line {
   text-align: center;
 }
+
+@font-face {
+    font-family: "Cordia Local";
+    src: local("Cordia New"), local("CordiaNew"), local("CordiaUPC");
+    font-weight: 400;
+    size-adjust: 135%;
+}
+@font-face {
+    font-family: "Cordia Local";
+    src: local("Cordia New Bold"), local("CordiaNew-Bold"), local("CordiaUPC Bold");
+    font-weight: 700;
+    size-adjust: 135%;
+}
+
+.font-cordia {
+    font-family: "Cordia Local", "Sarabun", sans-serif;
+}

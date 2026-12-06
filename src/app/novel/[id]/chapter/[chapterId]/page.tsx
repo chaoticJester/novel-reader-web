@@ -11,8 +11,8 @@ import ContentReader from "@/components/ContentReader";
 import { ReaderSettingsProvider } from "@/components/ReaderSettingsProvider";
 import ReaderNavigation from "@/components/ReaderNavigation";
 import { cacheTag, cacheLife } from "next/cache";
-import { Suspense } from 'react'
-import CommentSection from '@/components/comments/CommentSection'
+import { Suspense } from 'react';
+import CommentSection from '@/components/comments/CommentSection';
 
 // ฟอนต์ทั้งหมดต้องถูกเรียกที่ระดับ module (ข้อกำหนดของ next/font) แล้วส่ง className ลงไป
 const sarabun = Sarabun({
@@ -70,6 +70,7 @@ const FONTS = [
     label: "Chakra Petch",
     className: chakraPetch.className,
   },
+  { key: "cordia-new", label: "Cordia New", className: "font-cordia" },
 ];
 
 export async function generateStaticParams() {
