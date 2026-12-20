@@ -21,6 +21,7 @@ export type ChapterInput = {
     chapter_number: number
     content: string
     publication_status: PublicationStatus
+    volume_id: string | null // null = ไม่มีบท
 }
 
 export type PublicationStatus = 'draft' | 'published'
@@ -150,5 +151,8 @@ export function parseChapterForm(
         chapter_number: chapterNumber,
         content,
         publication_status: publicationStatus(formData),
+        // "" (ตัวเลือก "ไม่มีบท") -> null
+        // บทต้องเป็นของนิยายเรื่องเดียวกัน: composite FK ในฐานข้อมูลบังคับไว้แล้ว
+        volume_id: optionalText(formData.get('volume_id')),
     }
 }

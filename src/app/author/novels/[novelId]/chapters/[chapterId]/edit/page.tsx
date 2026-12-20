@@ -16,21 +16,36 @@ export default async function EditChapterPage({
 }) {
     const { novelId, chapterId } = await params
 
-    const { data: chapter, error } = await supabaseAdmin
-        .from('chapters')
-        .select('id, title, chapter_number, content, publication_status')
-        .eq('id', chapterId)
-        .eq('novel_id', novelId)
-        .single()
+    const [chapterResult, volumesResult] = await Promise.all([
+        supabaseAdmin
+            .from('chapters')
+            .select('id, title, chapter_number, content, publication_status, volume_id')
+            .eq('id', chapterId)
+            .eq('novel_id', novelId)
+            .single(),
 
-    if (error || !chapter) {
+        supabaseAdmin
+            .from('volumes')
+            .select('id, title, volume_number')
+            .eq('novel_id', novelId)
+            .order('volume_number'),
+    ])
+
+    const chapter = chapterResult.data
+
+    if (chapterResult.error || !chapter) {
         notFound()
+    }
+
+    if (volumesResult.error) {
+        throw new Error(volumesResult.error.message)
     }
 
     return (
         <AuthorShell width="editor" eyebrow={`ตอนที่ ${chapter.chapter_number}`} title={chapter.title} description="แก้ไขต้นฉบับและเลือกสถานะการเผยแพร่" backHref={`/author/novels/${novelId}/edit`} backLabel="กลับไปหน้าจัดการนิยาย">
             <ChapterForm
                 chapter={chapter}
+                volumes={volumesResult.data ?? []}
                 action={updateChapter.bind(
                     null,
                     novelId,

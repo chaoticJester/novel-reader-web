@@ -14,6 +14,7 @@ import { cacheTag, cacheLife } from "next/cache";
 import { Suspense } from 'react';
 import CommentSection from '@/components/comments/CommentSection';
 import localFont from "next/font/local";
+import type { Chapter as TocChapter } from "@/components/ChapterList";
 
 // ฟอนต์ทั้งหมดต้องถูกเรียกที่ระดับ module (ข้อกำหนดของ next/font) แล้วส่ง className ลงไป
 const sarabun = Sarabun({
@@ -163,10 +164,13 @@ export default async function ChapterReadingPage({
         .limit(1),
       supabase
         .from("chapters")
-        .select("id, title, chapter_number, created_at")
+        // ข้อมูลบทอยู่ตรงนี้ (tag toc) ไม่ใส่ใน getChapter (tag chapter + cacheLife max)
+        // เพราะ action ของบท (แก้ชื่อ/ย้ายตอน/ลบบท) ล้างแค่ tag toc
+        .select("id, title, chapter_number, created_at, volume:volumes(id, volume_number, title)")
         .eq("novel_id", novelId)
         .eq("publication_status", "published")
-        .order("chapter_number", { ascending: true }),
+        .order("chapter_number", { ascending: true })
+        .overrideTypes<TocChapter[], { merge: false }>(),
     ]);
     const failed = [prevRes, nextRes, allChaptersRes].find((r) => r.error);
     if (failed?.error)
@@ -182,6 +186,10 @@ export default async function ChapterReadingPage({
   const nextChapter = nextRes.data?.[0];
   const allChapters = allChaptersRes.data || [];
 
+  // บทของตอนนี้ หาจากรายชื่อตอนที่ดึงมาแล้ว (ไม่ต้องยิง query เพิ่ม)
+  const currentVolume =
+    allChapters.find((c) => c.id === chapterId)?.volume ?? null;
+
   return (
     <ReaderSettingsProvider>
       <ReaderNavigation
@@ -189,6 +197,7 @@ export default async function ChapterReadingPage({
         novelId={id}
         chapterId={chapterId}
         chapterNumber={chapter.chapter_number}
+        volumeNumber={currentVolume?.volume_number ?? null}
         chapterTitle={chapter.title}
         novelTitle={
           (Array.isArray(chapter.novels)
@@ -207,8 +216,12 @@ export default async function ChapterReadingPage({
       >
         <main className="transition-colors">
           <div className="mb-6 border-b border-[var(--reader-border)] pb-5 text-center md:mb-10 md:pb-6">
+            <p className="mb-2 text-sm font-medium tracking-wide text-[var(--reader-muted)]">
+              {currentVolume && `บทที่ ${currentVolume.volume_number} / `}
+              ตอนที่ {chapter.chapter_number}
+            </p>
             <h1 className="mb-3 text-xl font-bold leading-snug sm:text-2xl md:mb-4 text-[var(--reader-foreground)] md:text-3xl">
-              ตอนที่ {chapter.chapter_number}: {chapter.title}
+              {chapter.title}
             </h1>
             <p className="text-sm text-[var(--reader-muted)]">
               อัปเดตเมื่อ:{" "}

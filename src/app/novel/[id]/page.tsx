@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { cacheTag, cacheLife } from "next/cache";
 import RelativeTime from "@/components/RelativeTime";
-import ChapterList from "@/components/ChapterList";
+import ChapterList, { type Chapter } from "@/components/ChapterList";
 import NovelStatus from "@/components/NovelStatus";
 import RubyText from "@/components/RubyText";
 import Navbar, { type NavigationItem } from "@/components/Navbar";
@@ -33,10 +33,17 @@ async function getNovelChapters(id: string) {
 
   return await supabase
     .from("chapters")
-    .select("id, title, chapter_number, created_at")
+    // volume:volumes(...) = join ตาราง volumes ผ่าน FK chapters_volume_fk
+    // ได้ object เดียวต่อตอน หรือ null ถ้าตอนนั้นไม่มีบท
+    .select(
+      "id, title, chapter_number, created_at, volume:volumes(id, volume_number, title)",
+    )
     .eq("novel_id", id)
     .eq("publication_status", "published")
-    .order("chapter_number", { ascending: true });
+    .order("chapter_number", { ascending: true })
+    // client ไม่มี type ของฐานข้อมูล จึงเดาว่า volume เป็น array
+    // ข้อมูลจริงเป็น object | null (many-to-one) จึงบอก type ให้ตรง
+    .overrideTypes<Chapter[], { merge: false }>();
 }
 
 export async function generateStaticParams() {

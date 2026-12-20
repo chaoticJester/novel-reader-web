@@ -9,12 +9,9 @@ import { addPendingRead, getReadChapters, setChapterRead } from '@/lib/read-chap
 import { markChapterRead } from '@/lib/chapter-reads-actions'
 
 
-export interface ReaderChapter {
-    id: string
-    title: string
-    chapter_number: number
-    created_at: string
-}
+// ใช้ type เดียวกับสารบัญหน้านิยาย (มี volume) ส่งต่อให้ TableOfContentsShelf
+import type { Chapter as ReaderChapter } from '@/lib/chapter-groups'
+export type { ReaderChapter }
 
 export interface ReaderChapterReference {
     id: string
@@ -31,6 +28,7 @@ interface ReaderNavigationProps {
     chapterId: string
     chapterNumber: number
     chapterTitle: string
+    volumeNumber: number | null
     novelTitle: string
     previousChapter: ReaderChapterReference | null
     nextChapter: ReaderChapterReference | null
@@ -50,6 +48,7 @@ export default function ReaderNavigation({
     novelId,
     chapterId,
     chapterNumber,
+    volumeNumber,
     chapterTitle,
     novelTitle,
     previousChapter,
@@ -220,7 +219,7 @@ export default function ReaderNavigation({
                             {novelTitle}
                         </span>
                         <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
-                            ตอนที่ {chapterNumber}: {chapterTitle}
+                            {volumeNumber !== null && `บทที่ ${volumeNumber} / `} ตอนที่ {chapterNumber}
                         </span>
                     </Link>
 
